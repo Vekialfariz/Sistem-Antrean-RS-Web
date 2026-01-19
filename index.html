@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Sistem Antrean RS Online</title>
+    <style>
+        body { font-family: sans-serif; background-color: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 350px; }
+        input, button { width: 100%; padding: 10px; margin: 10px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; font-weight: bold; }
+        #hasil { margin-top: 15px; padding: 15px; border: 1px solid #28a745; background: #e9f7ef; display: none; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h3>Daftar Antrean RS</h3>
+        <input type="text" id="nama" placeholder="Nama Lengkap">
+        <input type="text" id="gejala" placeholder="Keluhan / Gejala">
+        <button onclick="ambilAntrean()">Daftar Sekarang</button>
+
+        <div id="hasil">
+            <p>Nomor Antrean: <strong id="res_nomor"></strong></p>
+            <p>Tujuan: <strong id="res_poli"></strong></p>
+        </div>
+    </div>
+
+    <script>
+        async function ambilAntrean() {
+            const nama = document.getElementById('nama').value;
+            const gejala = document.getElementById('gejala').value;
+
+            const res = await fetch('/daftar_antrean', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ nama, gejala })
+            });
+
+            const data = await res.json();
+            if(data.status === "Sukses") {
+                document.getElementById('hasil').style.display = 'block';
+                document.getElementById('res_nomor').innerText = data.nomor_antrean;
+                document.getElementById('res_poli').innerText = data.rekomendasi_poli;
+            }
+        }
+    </script>
+</body>
+</html>
